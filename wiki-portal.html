@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Cuaderno del Barista — Wiki de café de especialidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1b120c;
+    --panel:#241811;
+    --panel-2:#2c1e15;
+    --paper:#f3e7d3;
+    --paper-2:#ece0cb;
+    --ink:#3a2818;
+    --ink-soft:#6b5640;
+    --accent:#c88a3c;
+    --accent-2:#8a5a2b;
+    --line: rgba(243,231,211,0.14);
+    --line-strong: rgba(243,231,211,0.28);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--paper);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+  }
+  a{color:inherit;}
+  .app{
+    display:grid;
+    grid-template-columns:280px 1fr;
+    max-width:1180px;
+    margin:0 auto;
+    min-height:100vh;
+  }
+  /* ---------- HEADER ---------- */
+  .topbar{
+    grid-column:1 / -1;
+    display:flex;
+    align-items:center;
+    gap:24px;
+    padding:18px 28px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, var(--panel), var(--bg));
+  }
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .brand .mark{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:22px;
+    letter-spacing:0.02em;
+    color:var(--paper);
+  }
+  .brand .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+  .searchwrap{
+    flex:1;
+    position:relative;
+    max-width:420px;
+  }
+  .searchwrap::before{
+    content:"ÍNDICE Nº";
+    position:absolute;
+    left:12px;
+    top:50%;
+    transform:translateY(-50%);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:0.1em;
+    color:var(--ink-soft);
+    pointer-events:none;
+  }
+  #search{
+    width:100%;
+    padding:11px 14px 11px 90px;
+    background:var(--paper);
+    color:var(--ink);
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    outline:none;
+  }
+  #search::placeholder{color:var(--ink-soft);}
+  #search:focus{border-color:var(--accent);}
+  .stats{
+    margin-left:auto;
+    display:flex;
+    gap:22px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    flex-shrink:0;
+  }
+  .stats b{color:var(--accent); font-weight:500;}
+  .rnd-btn{
+    background:transparent;
+    border:1px solid var(--line-strong);
+    color:var(--paper);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    padding:9px 14px;
+    border-radius:3px;
+    cursor:pointer;
+    letter-spacing:0.04em;
+    flex-shrink:0;
+    transition:background .15s, border-color .15s;
+  }
+  .rnd-btn:hover{background:var(--panel-2); border-color:var(--accent);}
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    border-right:1px solid var(--line);
+    padding:22px 0 40px;
+    background:var(--panel);
+    overflow-y:auto;
+  }
+  .sidebar h2{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 22px 14px;
+  }
+  .cat-group{margin-bottom:4px;}
+  .cat-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:9px 22px;
+    cursor:pointer;
+    font-size:12.5px;
+    font-weight:500;
+    color:var(--paper);
+    user-select:none;
+  }
+  .cat-head:hover{background:var(--panel-2);}
+  .cat-head .chip{
+    width:8px;height:8px;border-radius:50%;
+    display:inline-block;margin-right:9px;flex-shrink:0;
+  }
+  .cat-head .chevron{
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--ink-soft);
+    font-size:11px;
+    transition:transform .15s;
+  }
+  .cat-head.open .chevron{transform:rotate(90deg);}
+  .cat-list{
+    list-style:none;
+    margin:0;
+    padding:0 22px 10px 22px;
+    display:none;
+  }
+  .cat-list.open{display:block;}
+  .cat-list li a{
+    display:block;
+    padding:6px 0 6px 17px;
+    font-size:13px;
+    color:var(--paper-2);
+    text-decoration:none;
+    border-left:1px solid var(--line);
+    transition:color .12s, border-color .12s;
+  }
+  .cat-list li a:hover{color:var(--accent); border-color:var(--accent);}
+  .cat-list li a.active{color:var(--accent); border-color:var(--accent); font-weight:500;}
+
+  /* ---------- MAIN ---------- */
+  main{
+    padding:36px 44px 60px;
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100%;
+  }
+  .breadcrumb{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:0.03em;
+    margin-bottom:22px;
+  }
+  .breadcrumb a{text-decoration:none; color:var(--accent-2);}
+  .breadcrumb a:hover{text-decoration:underline;}
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    padding:4px 10px;
+    border-radius:3px;
+    margin-bottom:16px;
+  }
+  .eyebrow .chip{width:7px;height:7px;border-radius:50%;}
+  h1.title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:42px;
+    line-height:1.05;
+    margin:0 0 6px;
+    color:#2a1c10;
+  }
+  .subtitle{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:400;
+    font-size:16px;
+    color:var(--ink-soft);
+    margin:0 0 26px;
+  }
+  .meta-row{
+    display:flex;
+    gap:26px;
+    padding:14px 0;
+    border-top:1px solid rgba(58,40,24,0.16);
+    border-bottom:1px solid rgba(58,40,24,0.16);
+    margin-bottom:30px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+  }
+  .meta-row b{color:var(--ink); font-weight:500;}
+  .content{
+    font-size:16.5px;
+    line-height:1.75;
+    max-width:640px;
+    color:#332214;
+  }
+  .content p{margin:0 0 18px;}
+  .wikilink{
+    color:var(--accent-2);
+    text-decoration:none;
+    border-bottom:1px dotted var(--accent-2);
+    cursor:pointer;
+    padding-bottom:1px;
+  }
+  .wikilink:hover{color:#a5661f; border-bottom-style:solid;}
+  .see-also{
+    margin-top:36px;
+    padding-top:22px;
+    border-top:1px solid rgba(58,40,24,0.16);
+  }
+  .see-also h3{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 12px;
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:9px;}
+  .rel-chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    padding:7px 12px;
+    background:var(--paper-2);
+    border:1px solid rgba(58,40,24,0.2);
+    border-radius:3px;
+    text-decoration:none;
+    color:#4a3520;
+    cursor:pointer;
+    transition:border-color .12s, background .12s;
+  }
+  .rel-chip:hover{border-color:var(--accent-2); background:#e4d5b8;}
+
+  /* home / index view */
+  .home-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px,1fr));
+    gap:16px;
+    max-width:820px;
+    margin-top:8px;
+  }
+  .home-card{
+    border:1px solid rgba(58,40,24,0.18);
+    border-radius:4px;
+    padding:16px 18px;
+    background:var(--paper-2);
+    text-decoration:none;
+    color:#3a2818;
+    display:block;
+    transition:border-color .12s, transform .12s;
+  }
+  .home-card:hover{border-color:var(--accent-2); transform:translateY(-1px);}
+  .home-card .hc-cat{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+    display:block;
+  }
+  .home-card .hc-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:18px;
+    margin-bottom:5px;
+  }
+  .home-card .hc-desc{
+    font-size:13px;
+    color:var(--ink-soft);
+    line-height:1.5;
+  }
+  .home-intro{
+    max-width:640px;
+    font-size:16px;
+    line-height:1.7;
+    color:#4a3520;
+    margin-bottom:34px;
+  }
+
+  /* hover preview card */
+  #hovercard{
+    position:fixed;
+    width:250px;
+    background:var(--paper);
+    border:1px solid var(--ink);
+    border-radius:2px;
+    padding:14px 16px;
+    box-shadow:5px 6px 0 rgba(0,0,0,0.35);
+    z-index:200;
+    pointer-events:none;
+    opacity:0;
+    transform:rotate(-1.2deg) translateY(4px);
+    transition:opacity .12s ease, transform .12s ease;
+  }
+  #hovercard.show{opacity:1; transform:rotate(-1.2deg) translateY(0);}
+  #hovercard .hv-cat{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+  }
+  #hovercard .hv-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:16px;
+    color:#2a1c10;
+    margin-bottom:6px;
+  }
+  #hovercard .hv-desc{
+    font-size:12px;
+    line-height:1.5;
+    color:#4a3520;
+  }
+  #hovercard::before{
+    content:"";
+    position:absolute;
+    top:-1px; right:-1px;
+    border-width:0 14px 14px 0;
+    border-style:solid;
+    border-color:var(--paper) var(--bg) transparent transparent;
+  }
+
+  /* search results dropdown */
+  .search-results{
+    position:absolute;
+    top:calc(100% + 4px);
+    left:0; right:0;
+    background:var(--paper);
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    max-height:280px;
+    overflow-y:auto;
+    z-index:150;
+    display:none;
+  }
+  .search-results.show{display:block;}
+  .search-results a{
+    display:block;
+    padding:10px 14px;
+    text-decoration:none;
+    color:#3a2818;
+    border-bottom:1px solid rgba(58,40,24,0.1);
+    font-size:13px;
+  }
+  .search-results a:last-child{border-bottom:none;}
+  .search-results a:hover{background:var(--paper-2);}
+  .search-results .sr-cat{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    margin-right:7px;
+  }
+  .no-results{padding:14px; font-size:12.5px; color:var(--ink-soft);}
+
+  @media (max-width: 780px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{display:none;}
+    main{padding:26px 20px 50px;}
+    h1.title{font-size:32px;}
+    .topbar{flex-wrap:wrap; gap:12px;}
+    .stats{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand" onclick="navigate('home')">
+      <span class="mark">El Cuaderno del Barista</span>
+      <span class="tag">Wiki de café</span>
+    </div>
+    <div class="searchwrap">
+      <input type="text" id="search" placeholder="arábica, tueste, v60…" autocomplete="off">
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <button class="rnd-btn" onclick="goRandom()">↻ Entrada al azar</button>
+    <div class="stats">
+      <span><b id="statCount">0</b> entradas</span>
+      <span><b id="statCat">0</b> categorías</span>
+    </div>
+  </div>
+
+  <nav class="sidebar" id="sidebar"></nav>
+
+  <main id="main"></main>
+</div>
+
+<div id="hovercard">
+  <div class="hv-cat" id="hvCat"></div>
+  <div class="hv-title" id="hvTitle"></div>
+  <div class="hv-desc" id="hvDesc"></div>
+</div>
+
+<script>
+/* ============ CATEGORÍAS ============ */
+const CATEGORIES = {
+  origen:      { label: 'Origen',      color: '#c88a3c' },
+  proceso:     { label: 'Proceso',     color: '#8a5a2b' },
+  preparacion: { label: 'Preparación', color: '#6b8a4a' },
+  cata:        { label: 'Cata',        color: '#a5661f' },
+};
+
+/* ============ ENTRADAS DEL DICCIONARIO ============ */
+const ENTRIES = {
+  "arabica": {
+    title: "Café Arábica",
+    category: "origen",
+    resumen: "La especie de café más cultivada del mundo, valorada por su dulzura y acidez brillante.",
+    relacionados: ["robusta","terruno","tueste","notas-cata"],
+    contenido: `
+      <p><i>Coffea arabica</i> es la especie responsable de cerca del 60% del café que se produce en el mundo. Crece mejor en altitud, entre los 1000 y 2000 metros, en climas templados con estaciones marcadas de lluvia y sequía. Se le reconoce por una acidez viva y notas dulces que van del caramelo a la fruta madura.</p>
+      <p>A diferencia del [[robusta]], contiene menos cafeína y menos compuestos amargos, lo que produce una taza generalmente más suave. Su carácter final depende enormemente del [[terruno|terruño]] donde crece y de cómo se le aplique el [[tueste]] posteriormente.</p>
+      <p>Los catadores profesionales suelen describir sus perfiles usando el vocabulario estándar de [[notas-cata|notas de cata]], comparando florales, cítricos y notas a chocolate según la región de cultivo.</p>
+    `
+  },
+  "robusta": {
+    title: "Café Robusta",
+    category: "origen",
+    resumen: "Especie resistente de menor altitud, con más cuerpo, más cafeína y un carácter más terroso.",
+    relacionados: ["arabica","espresso"],
+    contenido: `
+      <p><i>Coffea canephora</i>, conocida comercialmente como robusta, crece a menor altitud que el [[arabica|arábica]] y resiste mejor plagas y climas cálidos. Contiene casi el doble de cafeína, lo que le aporta un amargor más marcado y una textura más densa en boca.</p>
+      <p>Por su cuerpo y su capacidad de generar una [[crema]] espesa y persistente, es un componente habitual en mezclas destinadas al [[espresso]], sobre todo en tradiciones como la italiana, donde aporta estructura a la extracción.</p>
+      <p>Aunque históricamente se le consideró de menor calidad, el robusta de especialidad —cultivado y procesado con cuidado— hoy gana terreno entre catadores por su carácter distintivo, a menudo descrito como achocolatado o a frutos secos.</p>
+    `
+  },
+  "terruno": {
+    title: "Terruño",
+    category: "origen",
+    resumen: "El conjunto de suelo, clima y altitud que le da a cada café su huella de sabor irrepetible.",
+    relacionados: ["arabica","notas-cata","tueste"],
+    contenido: `
+      <p>El terruño —del francés <i>terroir</i>— describe cómo el entorno de cultivo imprime un carácter único en el grano: la composición del suelo, la altitud, la temperatura, la sombra de otros cultivos y hasta la orientación de la ladera.</p>
+      <p>Dos plantas de la misma variedad de [[arabica|arábica]] sembradas en distintos terruños pueden producir tazas completamente distintas: una más floral y cítrica, otra más dulce y con cuerpo. Por eso los catadores describen los orígenes geográficos casi como se describen las regiones vinícolas.</p>
+      <p>El terruño se manifiesta plenamente solo si el [[tueste]] respeta el potencial del grano, y se confirma en la copa a través del vocabulario de [[notas-cata|notas de cata]].</p>
+    `
+  },
+  "tueste": {
+    title: "Tueste",
+    category: "proceso",
+    resumen: "El proceso térmico que transforma el grano verde en café aromático, definiendo cuerpo, acidez y dulzor.",
+    relacionados: ["arabica","molienda","notas-cata"],
+    contenido: `
+      <p>El tueste aplica calor progresivo al grano verde hasta desarrollar los aromas, azúcares caramelizados y la estructura que finalmente conocemos como café. El proceso dura entre 8 y 15 minutos y pasa por etapas como el secado, el dorado y el primer crack, un chasquido audible que marca el inicio del tueste propiamente dicho.</p>
+      <p>Un tueste claro conserva más acidez y las notas originales del [[terruno|terruño]]; un tueste oscuro desarrolla más cuerpo y notas a caramelo o madera, a costa de parte del carácter del origen.</p>
+      <p>El punto de tueste también condiciona la [[molienda]] adecuada y el método de preparación más apropiado, ya sea [[espresso]] o [[v60]].</p>
+    `
+  },
+  "proceso-lavado": {
+    title: "Proceso Lavado",
+    category: "proceso",
+    resumen: "Método de beneficio que retira la pulpa antes del secado, produciendo tazas limpias y de acidez definida.",
+    relacionados: ["proceso-honey","proceso-natural","notas-cata"],
+    contenido: `
+      <p>En el proceso lavado, la pulpa de la cereza se elimina mecánicamente y el grano se fermenta en tanques de agua durante horas para disolver el mucílago restante, antes de secarse al sol o en secadoras mecánicas.</p>
+      <p>El resultado es una taza limpia, de acidez brillante y notas bien definidas, ya que la fermentación aporta poco dulzor extra en comparación con el [[proceso-honey|proceso honey]] o el [[proceso-natural|proceso natural]].</p>
+      <p>Es el método predilecto en países como Colombia y Kenia, donde se busca resaltar la acidez cítrica propia del [[terruno|terruño]] antes que el dulzor de la fruta.</p>
+    `
+  },
+  "proceso-honey": {
+    title: "Proceso Honey",
+    category: "proceso",
+    resumen: "Beneficio intermedio que conserva parte del mucílago dulce durante el secado del grano.",
+    relacionados: ["proceso-lavado","proceso-natural"],
+    contenido: `
+      <p>El proceso honey retira la piel de la cereza pero conserva una capa de mucílago pegajoso —de ahí el nombre— durante el secado. La cantidad de mucílago que se deja determina variantes conocidas como honey amarillo, rojo, negro.</p>
+      <p>A diferencia del [[proceso-lavado|proceso lavado]], este mucílago fermenta lentamente sobre el grano y aporta dulzor y cuerpo adicionales, sin llegar a la intensidad frutal del [[proceso-natural|proceso natural]].</p>
+      <p>Es un punto medio muy apreciado por productores centroamericanos que buscan equilibrio entre acidez y dulzor en la taza final.</p>
+    `
+  },
+  "proceso-natural": {
+    title: "Proceso Natural",
+    category: "proceso",
+    resumen: "Secado del grano dentro de la cereza entera, generando tazas dulces, frutales y de cuerpo intenso.",
+    relacionados: ["proceso-lavado","proceso-honey"],
+    contenido: `
+      <p>En el proceso natural —también llamado proceso seco— la cereza completa, con toda su pulpa y mucílago, se seca al sol durante varias semanas antes de retirar las cáscaras. La fruta fermenta lentamente envolviendo al grano en sus azúcares.</p>
+      <p>El resultado son tazas de cuerpo denso, dulzor pronunciado y notas que recuerdan a frutos rojos, vino o fermentados intensos, muy distintas de la limpieza del [[proceso-lavado|proceso lavado]] o el equilibrio del [[proceso-honey|proceso honey]].</p>
+      <p>Es el método tradicional de Etiopía y Brasil, y exige un control de secado meticuloso para evitar defectos de fermentación excesiva.</p>
+    `
+  },
+  "molienda": {
+    title: "Molienda",
+    category: "preparacion",
+    resumen: "El tamaño de partícula del café molido, clave para controlar la velocidad de extracción.",
+    relacionados: ["tueste","v60","espresso"],
+    contenido: `
+      <p>La molienda determina cuánta superficie del grano entra en contacto con el agua y, por tanto, la velocidad de extracción. Una molienda fina —como la que exige el [[espresso]]— ofrece más resistencia al agua a presión; una molienda gruesa, como la usada en prensa francesa, permite tiempos de contacto más largos sin sobreextraer.</p>
+      <p>El punto de [[tueste]] también influye: un grano de tueste oscuro suele molerse un poco más grueso, porque su estructura celular es más frágil y se sobreextrae con facilidad.</p>
+      <p>Métodos como el [[v60]] requieren una molienda media, calibrada con precisión según el molino y el tiempo de preparación deseado.</p>
+    `
+  },
+  "espresso": {
+    title: "Espresso",
+    category: "preparacion",
+    resumen: "Extracción concentrada a presión que condensa cuerpo, dulzor y aroma en 25 a 30 segundos.",
+    relacionados: ["crema","robusta","molienda","barista"],
+    contenido: `
+      <p>El espresso se obtiene forzando agua caliente a través de café finamente molido y compactado, a una presión cercana a 9 bares, durante 25 a 30 segundos. El resultado es una bebida concentrada, de cuerpo denso y cubierta por la [[crema]] característica.</p>
+      <p>Las mezclas para espresso combinan a menudo [[arabica|arábica]] y [[robusta]] para equilibrar dulzor, acidez y una crema persistente. La [[molienda]] correcta es determinante: demasiado gruesa produce una extracción rápida y aguada; demasiado fina, una extracción lenta y amarga.</p>
+      <p>Dominar el espresso es la base del oficio de [[barista]], desde el tamping hasta la lectura del flujo de la extracción.</p>
+    `
+  },
+  "v60": {
+    title: "V60",
+    category: "preparacion",
+    resumen: "Método de filtro por goteo manual en cono, que resalta claridad y notas delicadas.",
+    relacionados: ["molienda","notas-cata","barista"],
+    contenido: `
+      <p>El V60 es un cono de filtro con ranuras en espiral, diseñado para que el agua fluya de forma controlada a través del café molido. Su forma permite que el [[barista]] regule el vertido para extraer con precisión.</p>
+      <p>Requiere una [[molienda]] media y vertidos en pulsos, comenzando por un preinfusión breve que libera gases del café recién tostado. El resultado es una taza clara, de cuerpo ligero, que resalta la acidez y las [[notas-cata|notas de cata]] delicadas del origen.</p>
+      <p>Es uno de los métodos favoritos en cafeterías de especialidad para mostrar el carácter distintivo de un [[terruno|terruño]] concreto sin la interferencia de aceites y sedimentos.</p>
+    `
+  },
+  "crema": {
+    title: "Crema",
+    category: "cata",
+    resumen: "La capa espumosa color avellana que corona un espresso bien extraído.",
+    relacionados: ["espresso"],
+    contenido: `
+      <p>La crema es la emulsión de aceites, dióxido de carbono y microburbujas que se forma en la superficie del [[espresso]] durante la extracción a presión. Su color, que va del avellana claro al marrón moteado, y su persistencia son indicadores visuales rápidos —aunque no definitivos— de una buena extracción.</p>
+      <p>Un grano fresco produce más crema, porque conserva más CO2 tras el [[tueste]]. Con el paso de los días, esa capacidad disminuye, por lo que la crema también sirve como pista sobre la frescura del café.</p>
+    `
+  },
+  "notas-cata": {
+    title: "Notas de Cata",
+    category: "cata",
+    resumen: "El vocabulario sensorial —frutal, floral, achocolatado— que describe el perfil de sabor de un café.",
+    relacionados: ["terruno","tueste","v60"],
+    contenido: `
+      <p>Las notas de cata son las descripciones sensoriales que catadores y baristas usan para comunicar el perfil de un café: frutal, floral, cítrico, achocolatado, especiado, entre muchas otras familias. No son sabores añadidos, sino comparaciones que ayudan a describir aromas y sabores presentes de forma natural en el grano.</p>
+      <p>Estas notas emergen de la combinación entre el [[terruno|terruño]] de origen, el método de beneficio y el [[tueste]] aplicado. Un mismo café puede mostrar notas muy distintas si se tuesta claro u oscuro.</p>
+      <p>Métodos de preparación como el [[v60]] tienden a resaltar notas delicadas y de acidez, mientras que el [[espresso]] concentra dulzor y cuerpo por encima de matices sutiles.</p>
+    `
+  },
+  "barista": {
+    title: "Barista",
+    category: "preparacion",
+    resumen: "El profesional que domina la extracción, calibración y presentación del café en barra.",
+    relacionados: ["espresso","v60","molienda"],
+    contenido: `
+      <p>Un barista es quien prepara y sirve café con dominio técnico y sensorial: calibra la [[molienda]] a diario, ajusta tiempos de extracción y reconoce cuándo un [[espresso]] o un [[v60]] han salido bien equilibrados.</p>
+      <p>Más allá de la técnica, el oficio incluye leer el carácter de cada lote —su [[tueste]], su origen, su frescura— y adaptar la preparación en consecuencia, además de texturizar leche y construir bebidas en base al espresso.</p>
+      <p>Los concursos de barismo suelen evaluar tanto la limpieza técnica como la capacidad de describir con precisión las [[notas-cata|notas de cata]] de la bebida servida.</p>
+    `
+  }
+};
+
+/* ============ RENDER HELPERS ============ */
+const mainEl = document.getElementById('main');
+const sidebarEl = document.getElementById('sidebar');
+
+function parseWikilinks(html){
+  return html.replace(/\[\[([a-z0-9-]+)(\|([^\]]+))?\]\]/g, (m, slug, _p, label) => {
+    const entry = ENTRIES[slug];
+    const text = label || (entry ? entry.title : slug);
+    if(!entry) return text;
+    return `<a class="wikilink" data-slug="${slug}" onclick="navigate('${slug}')" onmouseenter="showHover(event,'${slug}')" onmouseleave="hideHover()" onmousemove="moveHover(event)">${text}</a>`;
+  });
+}
+
+function buildSidebar(activeSlug){
+  const groups = {};
+  Object.entries(ENTRIES).forEach(([slug, e]) => {
+    (groups[e.category] = groups[e.category] || []).push({slug, ...e});
+  });
+  let html = `<h2>Índice por categoría</h2>`;
+  Object.entries(CATEGORIES).forEach(([key, cat]) => {
+    const items = (groups[key] || []).sort((a,b)=>a.title.localeCompare(b.title,'es'));
+    const isOpenCat = activeSlug && ENTRIES[activeSlug] && ENTRIES[activeSlug].category === key;
+    html += `
+      <div class="cat-group">
+        <div class="cat-head ${isOpenCat ? 'open' : ''}" onclick="toggleCat(this)">
+          <span><span class="chip" style="background:${cat.color}"></span>${cat.label} <span style="color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;font-size:10.5px;">(${items.length})</span></span>
+          <span class="chevron">›</span>
+        </div>
+        <ul class="cat-list ${isOpenCat ? 'open' : ''}">
+          ${items.map(it => `<li><a class="${it.slug===activeSlug?'active':''}" onclick="navigate('${it.slug}')">${it.title}</a></li>`).join('')}
+        </ul>
+      </div>`;
+  });
+  sidebarEl.innerHTML = html;
+}
+
+function toggleCat(headEl){
+  headEl.classList.toggle('open');
+  headEl.nextElementSibling.classList.toggle('open');
+}
+
+function renderHome(){
+  document.title = "El Cuaderno del Barista — Wiki de café";
+  buildSidebar(null);
+  const cards = Object.entries(ENTRIES)
+    .sort((a,b)=>a[1].title.localeCompare(b[1].title,'es'))
+    .map(([slug, e]) => {
+      const cat = CATEGORIES[e.category];
+      return `<a class="home-card" onclick="navigate('${slug}')">
+        <span class="hc-cat" style="color:${cat.color}">${cat.label}</span>
+        <div class="hc-title">${e.title}</div>
+        <div class="hc-desc">${e.resumen}</div>
+      </a>`;
+    }).join('');
+  mainEl.innerHTML = `
+    <div class="breadcrumb">Portada</div>
+    <h1 class="title">El Cuaderno del Barista</h1>
+    <p class="subtitle">Un diccionario ilustrado de café de especialidad, entrada por entrada.</p>
+    <p class="home-intro">Cada término está conectado con los términos que lo explican mejor. Empieza por cualquier entrada, sigue los enlaces subrayados y deja que el diccionario te lleve de un concepto a otro — del [[arabica|origen]] del grano hasta la taza servida.</p>
+    <div class="home-grid">${cards}</div>
+  `;
+  updateStats();
+}
+
+function renderEntry(slug){
+  const e = ENTRIES[slug];
+  if(!e){ renderHome(); return; }
+  const cat = CATEGORIES[e.category];
+  document.title = e.title + " — El Cuaderno del Barista";
+  buildSidebar(slug);
+  const relChips = e.relacionados.map(rs => {
+    const r = ENTRIES[rs];
+    return r ? `<a class="rel-chip" onclick="navigate('${rs}')">${r.title}</a>` : '';
+  }).join('');
+  mainEl.innerHTML = `
+    <div class="breadcrumb"><a onclick="navigate('home')">Portada</a> / ${cat.label} / ${e.title}</div>
+    <span class="eyebrow" style="background:${cat.color}22; color:${cat.color}">
+      <span class="chip" style="background:${cat.color}"></span>${cat.label}
+    </span>
+    <h1 class="title">${e.title}</h1>
+    <p class="subtitle">${e.resumen}</p>
+    <div class="meta-row">
+      <span><b>${e.relacionados.length}</b> términos relacionados</span>
+      <span><b>${Math.ceil(e.contenido.split(' ').length/200)}</b> min de lectura</span>
+    </div>
+    <div class="content">${parseWikilinks(e.contenido)}</div>
+    <div class="see-also">
+      <h3>Véase también</h3>
+      <div class="chips">${relChips}</div>
+    </div>
+  `;
+  window.scrollTo(0,0);
+  updateStats();
+}
+
+function updateStats(){
+  document.getElementById('statCount').textContent = Object.keys(ENTRIES).length;
+  document.getElementById('statCat').textContent = Object.keys(CATEGORIES).length;
+}
+
+/* ============ NAVEGACIÓN ============ */
+function navigate(slug){
+  location.hash = slug === 'home' ? '' : '#/' + slug;
+}
+function route(){
+  const hash = location.hash.replace('#/', '').replace('#','');
+  if(!hash) renderHome();
+  else renderEntry(hash);
+  closeSearch();
+}
+window.addEventListener('hashchange', route);
+
+function goRandom(){
+  const keys = Object.keys(ENTRIES);
+  const pick = keys[Math.floor(Math.random()*keys.length)];
+  navigate(pick);
+}
+
+/* ============ BÚSQUEDA ============ */
+const searchInput = document.getElementById('search');
+const searchResults = document.getElementById('searchResults');
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  if(!q){ closeSearch(); return; }
+  const matches = Object.entries(ENTRIES).filter(([slug, e]) =>
+    e.title.toLowerCase().includes(q) || e.resumen.toLowerCase().includes(q)
+  );
+  if(matches.length === 0){
+    searchResults.innerHTML = `<div class="no-results">Sin resultados para "${q}"</div>`;
+  } else {
+    searchResults.innerHTML = matches.map(([slug, e]) => {
+      const cat = CATEGORIES[e.category];
+      return `<a onclick="navigate('${slug}')"><span class="sr-cat" style="color:${cat.color}">${cat.label}</span>${e.title}</a>`;
+    }).join('');
+  }
+  searchResults.classList.add('show');
+});
+searchInput.addEventListener('keydown', (ev) => {
+  if(ev.key === 'Enter'){
+    const first = searchResults.querySelector('a');
+    if(first) first.click();
+  }
+});
+document.addEventListener('click', (ev) => {
+  if(!ev.target.closest('.searchwrap')) closeSearch();
+});
+function closeSearch(){
+  searchResults.classList.remove('show');
+  searchInput.value = '';
+}
+
+/* ============ TARJETA FLOTANTE (hover preview) ============ */
+const hoverEl = document.getElementById('hovercard');
+let hoverTimer = null;
+function showHover(ev, slug){
+  const e = ENTRIES[slug];
+  if(!e) return;
+  clearTimeout(hoverTimer);
+  hoverTimer = setTimeout(() => {
+    const cat = CATEGORIES[e.category];
+    document.getElementById('hvCat').textContent = cat.label;
+    document.getElementById('hvCat').style.color = cat.color;
+    document.getElementById('hvTitle').textContent = e.title;
+    document.getElementById('hvDesc').textContent = e.resumen;
+    positionHover(ev);
+    hoverEl.classList.add('show');
+  }, 160);
+}
+function moveHover(ev){ if(hoverEl.classList.contains('show')) positionHover(ev); }
+function positionHover(ev){
+  const w = 250, h = 130;
+  let x = ev.clientX + 16;
+  let y = ev.clientY + 16;
+  if(x + w > window.innerWidth - 10) x = ev.clientX - w - 16;
+  if(y + h > window.innerHeight - 10) y = ev.clientY - h - 16;
+  hoverEl.style.left = x + 'px';
+  hoverEl.style.top = y + 'px';
+}
+function hideHover(){
+  clearTimeout(hoverTimer);
+  hoverEl.classList.remove('show');
+}
+
+/* ============ INIT ============ */
+route();
+</script>
+</body>
+</html>
